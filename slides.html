@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>信用卡交易異常偵測：探索式資料分析（EDA）教學簡報</title>
+<style>
+  :root {
+    --navy: #0f172a; --slate: #1e293b; --blue: #2563eb; --teal: #0d9488;
+    --red: #dc2626; --amber: #d97706; --bg: #f8fafc; --border: #cbd5e1;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0b1120; color: var(--navy);
+    font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; overflow: hidden;
+  }
+  .deck {
+    width: min(96vw, calc(90vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .slide {
+    display: none; width: 100%; height: 100%; padding: 28px 42px 46px;
+    flex-direction: column; position: relative; background: var(--bg);
+  }
+  .slide.active { display: flex; }
+  .slide.cover {
+    background: var(--navy); color: #fff; border-left: 14px solid var(--blue);
+    justify-content: center; padding: 48px 58px;
+  }
+  .pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: #eff6ff; color: var(--blue); border: 1px solid #bfdbfe;
+    font-size: 12px; font-weight: 700; width: fit-content; margin-bottom: 8px;
+  }
+  .cover .pill { background: var(--slate); color: #93c5fd; border-color: var(--blue); }
+  h1 { font-size: clamp(26px, 3vw, 40px); line-height: 1.25; margin: 10px 0; }
+  h2 { font-size: clamp(20px, 2.1vw, 28px); margin: 0 0 14px; color: var(--navy); }
+  h3 { font-size: 15.5px; margin: 0 0 8px; }
+  .subtitle { color: #cbd5e1; font-size: clamp(14px, 1.3vw, 18px); margin-bottom: 28px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-left-wide { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; display: flex; flex-direction: column; min-height: 0;
+  }
+  .cover .card { background: var(--slate); border-color: #334155; color: #fff; }
+  .accent-blue { border-left: 5px solid var(--blue); }
+  .accent-red { border-left: 5px solid var(--red); }
+  .accent-teal { border-left: 5px solid var(--teal); }
+  .accent-amber { border-left: 5px solid var(--amber); }
+  .soft-red { background: #fef2f2; border-color: #fecaca; }
+  .soft-blue { background: #eff6ff; border-color: #bfdbfe; }
+  .soft-teal { background: #f0fdfa; border-color: #99f6e4; }
+  .soft-amber { background: #fffbeb; border-color: #fde68a; }
+  .kpi-val { font-family: Consolas, monospace; font-size: clamp(20px, 2vw, 28px); font-weight: 700; margin: 4px 0; }
+  .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .cover .kpi-lbl { color: #94a3b8; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+  .cover .kpi-sub { color: #cbd5e1; }
+  ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.5; font-size: 13.5px; color: #334155; }
+  li { margin-bottom: 7px; }
+  li strong { color: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--navy); color: #fff; padding: 6px 8px; text-align: right; }
+  th:first-child { text-align: left; }
+  td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; font-family: Consolas, monospace; }
+  td:first-child { text-align: left; font-family: inherit; font-weight: 600; }
+  tr:nth-child(even) td { background: #f1f5f9; }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .code-box {
+    background: var(--navy); color: #7dd3fc; border-radius: 10px; padding: 14px 18px;
+    font-family: Consolas, monospace; font-size: 13px; line-height: 1.55; margin-top: 14px;
+    white-space: pre-wrap;
+  }
+  .footer {
+    position: absolute; left: 42px; right: 42px; bottom: 12px;
+    border-top: 1px solid var(--border); padding-top: 6px;
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+  }
+  .controls {
+    margin-top: 10px; display: flex; gap: 10px; align-items: center; color: #cbd5e1; font-size: 13px;
+  }
+  button {
+    background: var(--slate); color: #fff; border: 1px solid #475569; border-radius: 6px;
+    padding: 5px 12px; cursor: pointer; font-family: inherit; font-size: 12.5px;
+  }
+  button:hover { background: var(--blue); border-color: var(--blue); }
+  .notes-drawer {
+    position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%);
+    width: min(92vw, 900px); background: rgba(15, 23, 42, 0.96); color: #e2e8f0;
+    border: 1px solid var(--blue); border-radius: 10px; padding: 14px 18px;
+    font-size: 13.5px; line-height: 1.5; display: none; z-index: 20;
+  }
+  .notes-drawer.open { display: block; }
+  @media print {
+    body { background: #fff; display: block; overflow: visible; }
+    .deck { width: 100%; height: auto; box-shadow: none; overflow: visible; aspect-ratio: auto; }
+    .slide { display: flex !important; page-break-after: always; height: 100vh; }
+    .controls, .notes-drawer { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- Slide 1 -->
+  <section class="slide cover active" data-note="開場說明本次教學將以真實的信用卡交易資料集 creditcard.csv 為例，示範建模前如何透過探索式資料分析（EDA）找出資料陷阱與高價值訊號。">
+    <div class="pill">資料科學專題教學 · Exploratory Data Analysis</div>
+    <h1>信用卡交易異常偵測<br/>探索式資料分析（EDA）教學簡報</h1>
+    <div class="subtitle">以 creditcard.csv（284,807 筆交易紀錄）解析類別不平衡、時間週期、金額偏態與高鑑別度 PCA 特徵</div>
+    <div class="grid-4">
+      <div class="card accent-blue"><div class="kpi-lbl">總交易筆數</div><div class="kpi-val">284,807</div><div class="kpi-sub">31 欄位 · 143.84 MiB</div></div>
+      <div class="card accent-red"><div class="kpi-lbl">詐欺交易樣本</div><div class="kpi-val">492</div><div class="kpi-sub">僅佔 0.173%（577.9 : 1）</div></div>
+      <div class="card accent-teal"><div class="kpi-lbl">時間涵蓋跨度</div><div class="kpi-val">48 小時</div><div class="kpi-sub">0 ~ 172,792 秒</div></div>
+      <div class="card accent-amber"><div class="kpi-lbl">最強鑑別特徵</div><div class="kpi-val">V17 / V14</div><div class="kpi-sub">r = -0.3265 / -0.3025</div></div>
+    </div>
+    <div style="margin-top:24px;font-family:Consolas,monospace;font-size:12px;color:#94a3b8;">GitHub: https://github.com/sep9mina/CreditCardAnomalyDetection &nbsp;|&nbsp; 2026-12-16</div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" data-note="向學生強調：建模前必須先檢視資料本身的不平衡、重複資料與尺度差異。V1-V28 已經過 PCA 轉換，唯獨 Time 與 Amount 維持原始單位。">
+    <div class="pill">01 · 課程背景與學習目標</div>
+    <h2>為什麼建模前必須先做探索式資料分析（EDA）？</h2>
+    <div class="grid-2">
+      <div class="card accent-blue">
+        <h3 style="color:var(--blue)">本單元 4 大核心學習目標</h3>
+        <ul>
+          <li><strong>識別資料品質與重複列陷阱</strong>：確認缺失值、型別錯誤，並找出可能造成資料洩漏（Data Leakage）的完全重複樣本。</li>
+          <li><strong>掌握極端類別不平衡的評估思維</strong>：理解為何 99.8% 準確率可能是假象，學會改用 PR-AUC、Recall 與 Precision。</li>
+          <li><strong>解讀時間與交易金額的業務訊號</strong>：從 48 小時交易曲線與金額級距中，觀察離峰時段與小額盜刷測試行為。</li>
+          <li><strong>量化匿名 PCA 特徵的鑑別能力</strong>：利用 Pearson 相關係數與 Cohen's d 找出區分正常與詐欺交易的關鍵特徵。</li>
+        </ul>
+      </div>
+      <div class="card accent-teal">
+        <h3 style="color:var(--teal)">creditcard.csv 欄位結構（共 31 欄）</h3>
+        <ul>
+          <li><strong>Time（第 1 欄）</strong>：距離第一筆交易經過的秒數（0 ~ 172,792 秒）。</li>
+          <li><strong>V1 ~ V28（28 欄）</strong>：基於隱私考量經 PCA 主成分轉換後的數值特徵。</li>
+          <li><strong>Amount &amp; Class</strong>：Amount 為交易金額；Class 為標籤（0 正常、1 詐欺）。</li>
+        </ul>
+        <table style="margin-top:10px">
+          <tr><th>屬性項目</th><th>規格／觀察值</th></tr>
+          <tr><td>檔案大小</td><td>150,828,752 bytes (143.84 MiB)</td></tr>
+          <tr><td>總筆數 (Rows)</td><td>284,807 筆</td></tr>
+          <tr><td>特徵數量</td><td>30 個數值特徵 + 1 個目標變數</td></tr>
+          <tr><td>特徵尺度差異</td><td>V1–V28 均值接近 0；Time/Amount 未縮放</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>2 / 10</span></div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" data-note="雖然 284,807 筆完全沒有缺失值，但有 1,081 筆完全重複。尤其 492 筆詐欺中就有 19 筆重複（約 3.86%），如果不去重就隨機 split，測試集分數會失真。">
+    <div class="pill">02 · 資料品質健檢</div>
+    <h2>表面「零缺失值」的資料集，其實藏著 1,081 筆重複列</h2>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="card soft-teal accent-teal"><div class="kpi-lbl">缺失值與格式異常</div><div class="kpi-val" style="color:var(--teal)">0 筆</div><div class="kpi-sub">284,807 列完整無 NaN/Inf</div></div>
+      <div class="card accent-blue"><div class="kpi-lbl">唯一資料列 (Unique)</div><div class="kpi-val" style="color:var(--blue)">283,726</div><div class="kpi-sub">佔全體 99.62%</div></div>
+      <div class="card soft-amber accent-amber"><div class="kpi-lbl">完全重複列</div><div class="kpi-val" style="color:var(--amber)">1,081</div><div class="kpi-sub">佔全體 0.38%</div></div>
+      <div class="card soft-red accent-red"><div class="kpi-lbl">重複的詐欺樣本</div><div class="kpi-val" style="color:var(--red)">19 筆</div><div class="kpi-sub">佔 492 筆詐欺的 3.86%</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card accent-red">
+        <h3 style="color:var(--red)">教學重點：為什麼重複列是評估大陷阱？</h3>
+        <ul>
+          <li><strong>資料洩漏（Data Leakage）</strong>：若先隨機切分 Train / Test，完全相同的交易會同時落在訓練集與測試集。</li>
+          <li><strong>評估指標虛高</strong>：模型只要背住訓練集中那 19 筆重複詐欺樣本，測試集 Recall 就會被過度樂觀估計。</li>
+          <li><strong>重複分佈</strong>：正常交易重複 1,062 筆；詐欺交易重複 19 筆。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>工程與建模前處理建議</h3>
+        <ul>
+          <li><strong>逐列雜湊去重</strong>：使用 blake2b / sha256 針對 31 欄建立指紋，以低記憶體偵測重複列。</li>
+          <li><strong>切分前隔離策略</strong>：訓練前建議先去重（剩 283,726 筆），或依唯一列進行 GroupSplit。</li>
+          <li><strong>業務確認</strong>：確認重複列是否來自短時間重複送出交易，避免誤刪真實重試特徵。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>3 / 10</span></div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide" data-note="577.9 比 1 是極端類別不平衡的經典案例。課堂上要提醒學生不要用 Accuracy 當作詐欺偵測的 KPI，因為全猜 0 就能拿到 99.83%。">
+    <div class="pill">03 · 目標變數與類別不平衡</div>
+    <h2>嚴重不平衡：正常與詐欺比例高達 577.9 : 1</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>類別分佈與金額佔比統計</h3>
+        <table>
+          <tr><th>類別</th><th>交易筆數</th><th>筆數佔比</th><th>交易總金額</th><th>金額佔比</th></tr>
+          <tr><td>0（正常）</td><td>284,315</td><td>99.8273%</td><td>25,102,462.04</td><td>99.7610%</td></tr>
+          <tr><td>1（詐欺）</td><td>492</td><td>0.1727%</td><td>60,127.97</td><td>0.2390%</td></tr>
+          <tr><td>合計</td><td>284,807</td><td>100.0000%</td><td>25,162,590.01</td><td>100.0000%</td></tr>
+        </table>
+        <div style="margin-top:20px">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">筆數極端比例視覺化（正常 99.827% vs 詐欺 0.173%）</div>
+          <div style="height:26px;border-radius:6px;overflow:hidden;display:flex;border:1px solid var(--border)">
+            <div style="width:99.2%;background:var(--blue);color:#fff;font-size:11px;display:flex;align-items:center;padding-left:10px">Class=0 (284,315 筆 · 99.8273%)</div>
+            <div style="width:0.8%;background:var(--red)" title="Class=1 (492 筆 · 0.1727%)"></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--red);font-weight:700;margin-top:6px">▲ 右側紅色極細線即為全部 492 筆詐欺樣本（0.1727%）</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card soft-red accent-red" style="flex:1">
+          <h3 style="color:var(--red)">為什麼 Accuracy（準確率）在這裡完全失效？</h3>
+          <ul>
+            <li><strong>Dummy Classifier 陷阱</strong>：模型只要「永遠預測 0」，準確率就高達 99.827%，但抓不到任何詐欺！</li>
+            <li><strong>實務風險</strong>：漏掉全部 492 筆詐欺會造成 60,127.97 元直接損失。</li>
+          </ul>
+        </div>
+        <div class="card soft-blue accent-blue" style="flex:1">
+          <h3 style="color:var(--blue)">正確的評估指標與建模應對</h3>
+          <ul>
+            <li><strong>首選 PR-AUC (AUPRC)</strong>：聚焦少數正樣本在不同門檻下的精準抓捕能力。</li>
+            <li><strong>Precision vs Recall 權衡</strong>：兼顧抓出盜刷比例與減少誤報擾民。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>4 / 10</span></div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" data-note="透過 48 小時對齊圖表可看到兩個日夜週期。第 26 小時詐欺率高達 2.055%，第 11 小時則出現單小時最多 43 筆詐欺。">
+    <div class="pill">04 · 時間序列分析（Time）</div>
+    <h2>48 小時交易呈現日夜週期，離峰時段詐欺率反而升高</h2>
+    <div class="grid-left-wide">
+      <div class="card">
+        <h3>第 0 ~ 48 小時總交易筆數（藍線）vs 詐欺率 %（紅柱）</h3>
+        <svg viewBox="0 0 620 220" class="chart-svg" role="img" aria-label="48小時交易量與詐欺率圖表">
+  <line x1="46" y1="190" x2="574" y2="190" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="46" y1="22" x2="46" y2="190" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="47.9" y="185.9" width="7.2" height="4.1" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 0 時: 3963 筆, 詐欺 2 筆 (0.050%)</title></rect><rect x="58.9" y="182.6" width="7.2" height="7.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 1 時: 2217 筆, 詐欺 2 筆 (0.090%)</title></rect><rect x="69.9" y="81.1" width="7.2" height="108.9" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 2 時: 1576 筆, 詐欺 21 筆 (1.332%)</title></rect><rect x="80.9" y="131.6" width="7.2" height="58.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 3 時: 1821 筆, 詐欺 13 筆 (0.714%)</title></rect><rect x="91.9" y="144.7" width="7.2" height="45.3" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 4 時: 1082 筆, 詐欺 6 筆 (0.555%)</title></rect><rect x="102.9" y="136.5" width="7.2" height="53.5" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 5 時: 1681 筆, 詐欺 11 筆 (0.654%)</title></rect><rect x="113.9" y="176.6" width="7.2" height="13.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 6 時: 1831 筆, 詐欺 3 筆 (0.164%)</title></rect><rect x="124.9" y="134.2" width="7.2" height="55.8" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 7 時: 3368 筆, 詐欺 23 筆 (0.683%)</title></rect><rect x="135.9" y="182.1" width="7.2" height="7.9" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 8 時: 5179 筆, 詐欺 5 筆 (0.097%)</title></rect><rect x="146.9" y="174.4" width="7.2" height="15.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 9 時: 7878 筆, 詐欺 15 筆 (0.190%)</title></rect><rect x="157.9" y="188.0" width="7.2" height="2.0" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 10 時: 8288 筆, 詐欺 2 筆 (0.024%)</title></rect><rect x="168.9" y="148.7" width="7.2" height="41.3" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 11 時: 8517 筆, 詐欺 43 筆 (0.505%)</title></rect><rect x="179.9" y="180.5" width="7.2" height="9.5" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 12 時: 7732 筆, 詐欺 9 筆 (0.116%)</title></rect><rect x="190.9" y="180.3" width="7.2" height="9.7" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 13 時: 7585 筆, 詐欺 9 筆 (0.119%)</title></rect><rect x="201.9" y="176.8" width="7.2" height="13.2" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 14 時: 8029 筆, 詐欺 13 筆 (0.162%)</title></rect><rect x="212.9" y="175.4" width="7.2" height="14.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 15 時: 7836 筆, 詐欺 14 筆 (0.179%)</title></rect><rect x="223.9" y="175.3" width="7.2" height="14.7" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 16 時: 7786 筆, 詐欺 14 筆 (0.180%)</title></rect><rect x="234.9" y="177.6" width="7.2" height="12.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 17 時: 7882 筆, 詐欺 12 筆 (0.152%)</title></rect><rect x="245.9" y="175.8" width="7.2" height="14.2" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 18 時: 8607 筆, 詐欺 15 筆 (0.174%)</title></rect><rect x="256.9" y="182.8" width="7.2" height="7.2" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 19 時: 7994 筆, 詐欺 7 筆 (0.088%)</title></rect><rect x="267.9" y="182.7" width="7.2" height="7.3" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 20 時: 8980 筆, 詐欺 8 筆 (0.089%)</title></rect><rect x="278.9" y="178.4" width="7.2" height="11.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 21 時: 9895 筆, 詐欺 14 筆 (0.141%)</title></rect><rect x="289.9" y="187.3" width="7.2" height="2.7" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 22 時: 8977 筆, 詐欺 3 筆 (0.033%)</title></rect><rect x="300.9" y="167.1" width="7.2" height="22.9" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 23 時: 6082 筆, 詐欺 17 筆 (0.280%)</title></rect><rect x="311.9" y="181.2" width="7.2" height="8.8" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 24 時: 3732 筆, 詐欺 4 筆 (0.107%)</title></rect><rect x="322.9" y="157.3" width="7.2" height="32.7" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 25 時: 2003 筆, 詐欺 8 筆 (0.399%)</title></rect><rect x="333.9" y="22.0" width="7.2" height="168.0" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 26 時: 1752 筆, 詐欺 36 筆 (2.055%)</title></rect><rect x="344.9" y="170.4" width="7.2" height="19.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 27 時: 1671 筆, 詐欺 4 筆 (0.239%)</title></rect><rect x="355.9" y="66.7" width="7.2" height="123.3" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 28 時: 1127 筆, 詐欺 17 筆 (1.508%)</title></rect><rect x="366.9" y="190.0" width="7.2" height="0.0" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 29 時: 1309 筆, 詐欺 0 筆 (0.000%)</title></rect><rect x="377.9" y="168.4" width="7.2" height="21.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 30 時: 2270 筆, 詐欺 6 筆 (0.264%)</title></rect><rect x="388.9" y="190.0" width="7.2" height="0.0" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 31 時: 3875 筆, 詐欺 0 筆 (0.000%)</title></rect><rect x="399.9" y="183.6" width="7.2" height="6.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 32 時: 5097 筆, 詐欺 4 筆 (0.078%)</title></rect><rect x="410.9" y="189.0" width="7.2" height="1.0" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 33 時: 7960 筆, 詐欺 1 筆 (0.013%)</title></rect><rect x="421.9" y="184.1" width="7.2" height="5.9" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 34 時: 8310 筆, 詐欺 6 筆 (0.072%)</title></rect><rect x="432.9" y="180.2" width="7.2" height="9.8" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 35 時: 8339 筆, 詐欺 10 筆 (0.120%)</title></rect><rect x="443.9" y="181.5" width="7.2" height="8.5" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 36 時: 7688 筆, 詐欺 8 筆 (0.104%)</title></rect><rect x="454.9" y="181.6" width="7.2" height="8.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 37 時: 7780 筆, 詐欺 8 筆 (0.103%)</title></rect><rect x="465.9" y="180.4" width="7.2" height="9.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 38 時: 8541 筆, 詐欺 10 筆 (0.117%)</title></rect><rect x="476.9" y="178.6" width="7.2" height="11.4" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 39 時: 8625 筆, 詐欺 12 筆 (0.139%)</title></rect><rect x="487.9" y="182.5" width="7.2" height="7.5" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 40 時: 8667 筆, 詐欺 8 筆 (0.092%)</title></rect><rect x="498.9" y="173.2" width="7.2" height="16.8" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 41 時: 8284 筆, 詐欺 17 筆 (0.205%)</title></rect><rect x="509.9" y="172.5" width="7.2" height="17.5" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 42 時: 8432 筆, 詐欺 18 筆 (0.213%)</title></rect><rect x="520.9" y="177.2" width="7.2" height="12.8" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 43 時: 7655 筆, 詐欺 12 筆 (0.157%)</title></rect><rect x="531.9" y="179.5" width="7.2" height="10.5" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 44 時: 7776 筆, 詐欺 10 筆 (0.129%)</title></rect><rect x="542.9" y="187.9" width="7.2" height="2.1" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 45 時: 7808 筆, 詐欺 2 筆 (0.026%)</title></rect><rect x="553.9" y="182.4" width="7.2" height="7.6" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 46 時: 6464 筆, 詐欺 6 筆 (0.093%)</title></rect><rect x="564.9" y="183.3" width="7.2" height="6.7" fill="rgba(220,38,38,0.65)" rx="1.5"><title>第 47 時: 4856 筆, 詐欺 4 筆 (0.082%)</title></rect>
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="51.5,122.7 62.5,152.4 73.5,163.2 84.5,159.1 95.5,171.6 106.5,161.5 117.5,158.9 128.5,132.8 139.5,102.1 150.5,56.2 161.5,49.3 172.5,45.4 183.5,58.7 194.5,61.2 205.5,53.7 216.5,57.0 227.5,57.8 238.5,56.2 249.5,43.9 260.5,54.3 271.5,37.5 282.5,22.0 293.5,37.6 304.5,86.7 315.5,126.6 326.5,156.0 337.5,160.3 348.5,161.6 359.5,170.9 370.5,167.8 381.5,151.5 392.5,124.2 403.5,103.5 414.5,54.9 425.5,48.9 436.5,48.4 447.5,59.5 458.5,57.9 469.5,45.0 480.5,43.6 491.5,42.8 502.5,49.4 513.5,46.8 524.5,60.0 535.5,58.0 546.5,57.4 557.5,80.3 568.5,107.6"/>
+  <text x="51.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H0</text><text x="117.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H6</text><text x="183.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H12</text><text x="249.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H18</text><text x="315.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H24</text><text x="381.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H30</text><text x="447.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H36</text><text x="513.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H42</text><text x="568.5" y="212" text-anchor="middle" font-size="10" fill="#475569">H47</text>
+  <text x="46" y="13" font-size="10.5" font-weight="700" fill="#2563eb">藍線：每小時總交易筆數 (Max 9,895)</text>
+  <text x="574" y="13" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">紅柱：詐欺率 % (Max 2.05%)</text>
+</svg>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">
+          • 總時間跨度：0 ~ 172,792 秒（約 48.00 小時）。<br/>
+          • 詐欺中位數時間（75,568 秒）早於正常交易（84,711 秒）；離峰第 4、28、29 時交易量最低但詐欺率偏高。
+        </div>
+      </div>
+      <div class="card accent-teal">
+        <h3 style="color:var(--teal)">詐欺率最高 Top 5 小時區間</h3>
+        <table>
+          <tr><th>時段</th><th>總筆數</th><th>詐欺數</th><th>詐欺率</th></tr>
+          <tr><td>第 26 時</td><td>1,752</td><td>36</td><td>2.055%</td></tr><tr><td>第 28 時</td><td>1,127</td><td>17</td><td>1.508%</td></tr><tr><td>第 2 時</td><td>1,576</td><td>21</td><td>1.332%</td></tr><tr><td>第 3 時</td><td>1,821</td><td>13</td><td>0.714%</td></tr><tr><td>第 7 時</td><td>3,368</td><td>23</td><td>0.683%</td></tr>
+        </table>
+        <ul style="margin-top:12px">
+          <li><strong>離峰攻擊集中</strong>：第 26 小時詐欺率達 2.055%（36/1,752 筆），為整體平均（0.173%）的近 12 倍。</li>
+          <li><strong>日間高峰總量</strong>：詐欺筆數最高出現在第 11 小時（43 筆 / 8,517 筆）。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>5 / 10</span></div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide" data-note="絕佳的統計偏態範例：詐欺交易平均金額 (122.21) 高於正常交易 (88.29)，但中位數 (9.25) 遠低於正常交易 (22.00)，反映大量 0~10 元試卡行為。">
+    <div class="pill">05 · 交易金額分析（Amount）</div>
+    <h2>詐欺金額平均較高但中位數更低：小額測試與大額盜刷並存</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>各金額級距詐欺率 (%)</h3>
+        <svg viewBox="0 0 560 210" class="chart-svg" role="img" aria-label="金額級距詐欺率圖表">
+  <line x1="52" y1="176" x2="540" y2="176" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="69.9" y="24.0" width="45.5" height="152.0" fill="#dc2626" rx="4"/><text x="92.7" y="19.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">1.479%</text><text x="92.7" y="200" text-anchor="middle" font-size="11" fill="#334155">= 0</text><rect x="151.2" y="152.8" width="45.5" height="23.2" fill="#2563eb" rx="4"/><text x="174.0" y="147.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">0.226%</text><text x="174.0" y="200" text-anchor="middle" font-size="11" fill="#334155">(0, 10]</text><rect x="232.6" y="169.5" width="45.5" height="6.5" fill="#2563eb" rx="4"/><text x="255.3" y="164.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">0.063%</text><text x="255.3" y="200" text-anchor="middle" font-size="11" fill="#334155">(10, 50]</text><rect x="313.9" y="160.6" width="45.5" height="15.4" fill="#2563eb" rx="4"/><text x="336.7" y="155.6" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">0.150%</text><text x="336.7" y="200" text-anchor="middle" font-size="11" fill="#334155">(50, 100]</text><rect x="395.2" y="155.4" width="45.5" height="20.6" fill="#2563eb" rx="4"/><text x="418.0" y="150.4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">0.201%</text><text x="418.0" y="200" text-anchor="middle" font-size="11" fill="#334155">(100, 500]</text><rect x="476.6" y="136.7" width="45.5" height="39.3" fill="#d97706" rx="4"/><text x="499.3" y="131.7" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">0.383%</text><text x="499.3" y="200" text-anchor="middle" font-size="11" fill="#334155">&gt; 500</text>
+</svg>
+        <table style="margin-top:8px">
+          <tr><th>群組</th><th>P25</th><th>中位數 P50</th><th>平均值</th><th>P95</th><th>最大值</th></tr>
+          <tr><td>正常 (0)</td><td>5.65</td><td>22.00</td><td>88.29</td><td>364.41</td><td>25,691.16</td></tr>
+          <tr><td>詐欺 (1)</td><td>1.00</td><td>9.25</td><td>122.21</td><td>640.90</td><td>2,125.87</td></tr>
+        </table>
+      </div>
+      <div class="card accent-amber">
+        <h3 style="color:var(--amber)">金額級距明細與偏態解讀</h3>
+        <table>
+          <tr><th>金額級距</th><th>總筆數</th><th>詐欺數</th><th>詐欺率</th></tr>
+          <tr><td>= 0</td><td>1,825</td><td>27</td><td>1.479%</td></tr><tr><td>(0, 10]</td><td>98,439</td><td>222</td><td>0.226%</td></tr><tr><td>(10, 50]</td><td>90,781</td><td>57</td><td>0.063%</td></tr><tr><td>(50, 100]</td><td>37,254</td><td>56</td><td>0.150%</td></tr><tr><td>(100, 500]</td><td>47,366</td><td>95</td><td>0.201%</td></tr><tr><td>&gt; 500</td><td>9,142</td><td>35</td><td>0.383%</td></tr>
+        </table>
+        <ul style="margin-top:12px">
+          <li><strong>小額測試高發</strong>：`= 0` 元驗證詐欺率高達 <strong>1.479%</strong>（27 筆）；`(0, 10]` 佔詐欺 222 筆（約 45%）。</li>
+          <li><strong>右偏長尾效應</strong>：詐欺中位數僅 9.25，但少數千元大單將均值拉高至 122.21（最高 2,125.87）。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>6 / 10</span></div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide" data-note="雖然線性 r 值在 0.1~0.33 之間，但 Cohen's d 標準化均值差高達 -8.3 至 +3.8，代表正常與詐欺交易在 V17、V14、V12 空間上分離顯著。">
+    <div class="pill">06 · 匿名特徵關聯性（V1–V28）</div>
+    <h2>Top 10 關鍵鑑別特徵：V17、V14、V12 呈現強烈負向位移</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>與 Class 相關係數前 10 名（紅：負相關 / 綠：正相關）</h3>
+        <svg viewBox="0 0 560 310" class="chart-svg" role="img" aria-label="前十大相關特徵長條圖">
+  <text x="46" y="34.1" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V17</text><rect x="54" y="20.0" width="442.0" height="19.6" fill="#dc2626" rx="4"/><text x="502.0" y="34.1" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.3265</text><text x="46" y="61.7" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V14</text><rect x="54" y="47.6" width="409.6" height="19.6" fill="#dc2626" rx="4"/><text x="469.6" y="61.7" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.3025</text><text x="46" y="89.3" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V12</text><rect x="54" y="75.2" width="352.8" height="19.6" fill="#dc2626" rx="4"/><text x="412.8" y="89.3" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.2606</text><text x="46" y="116.9" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V10</text><rect x="54" y="102.8" width="293.6" height="19.6" fill="#dc2626" rx="4"/><text x="353.6" y="116.9" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.2169</text><text x="46" y="144.5" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V16</text><rect x="54" y="130.4" width="266.1" height="19.6" fill="#dc2626" rx="4"/><text x="326.1" y="144.5" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.1965</text><text x="46" y="172.1" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V3</text><rect x="54" y="158.0" width="261.2" height="19.6" fill="#dc2626" rx="4"/><text x="321.2" y="172.1" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.1930</text><text x="46" y="199.7" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V7</text><rect x="54" y="185.6" width="253.5" height="19.6" fill="#dc2626" rx="4"/><text x="313.5" y="199.7" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.1873</text><text x="46" y="227.3" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V11</text><rect x="54" y="213.2" width="209.7" height="19.6" fill="#0d9488" rx="4"/><text x="269.7" y="227.3" font-size="11" font-family="Consolas, monospace" fill="#334155">+0.1549</text><text x="46" y="254.9" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V4</text><rect x="54" y="240.8" width="180.7" height="19.6" fill="#0d9488" rx="4"/><text x="240.7" y="254.9" font-size="11" font-family="Consolas, monospace" fill="#334155">+0.1334</text><text x="46" y="282.5" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f172a">V18</text><rect x="54" y="268.4" width="150.9" height="19.6" fill="#dc2626" rx="4"/><text x="210.9" y="282.5" font-size="11" font-family="Consolas, monospace" fill="#334155">-0.1115</text>
+</svg>
+      </div>
+      <div class="card accent-blue">
+        <h3 style="color:var(--blue)">關鍵特徵均值位移與 Cohen's d</h3>
+        <table>
+          <tr><th>特徵</th><th>Pearson r</th><th>Cohen's d</th><th>正常均值</th><th>詐欺均值</th></tr>
+          <tr><td>V17</td><td>-0.3265</td><td>-8.32</td><td>+0.012</td><td>-6.666</td></tr><tr><td>V14</td><td>-0.3025</td><td>-7.64</td><td>+0.012</td><td>-6.972</td></tr><tr><td>V12</td><td>-0.2606</td><td>-6.50</td><td>+0.011</td><td>-6.259</td></tr><tr><td>V10</td><td>-0.2169</td><td>-5.35</td><td>+0.010</td><td>-5.677</td></tr><tr><td>V16</td><td>-0.1965</td><td>-4.83</td><td>+0.007</td><td>-4.140</td></tr><tr><td>V3</td><td>-0.1930</td><td>-4.74</td><td>+0.012</td><td>-7.033</td></tr><tr><td>V7</td><td>-0.1873</td><td>-4.59</td><td>+0.010</td><td>-5.569</td></tr><tr><td>V11</td><td>+0.1549</td><td>+3.78</td><td>-0.007</td><td>+3.800</td></tr>
+        </table>
+        <ul style="margin-top:10px">
+          <li><strong>負相關主導</strong>：V17、V14、V12 詐欺均值落至 -6.2 ~ -7.0，與正常均值（~0）差距超過 6~8 個標準差。</li>
+          <li><strong>正相關輔助</strong>：V11 (+0.1549)、V4 (+0.1334) 則呈現顯著正向升高，適合作為組合條件。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>7 / 10</span></div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide" data-note="適合資料工程教學：在缺乏 pandas/numpy 時，善用 Welford 線上演算法與雜湊指紋，單次串流即可完成 143.84 MiB 精確計算。">
+    <div class="pill">07 · 無相依套件的工程實作</div>
+    <h2>如何用純 Python 標準函式庫單次串流分析 143.84 MiB？</h2>
+    <div class="grid-4">
+      <div class="card accent-blue"><h3>1. 串流讀取</h3><p style="font-size:12.5px;color:var(--muted);line-height:1.5">以 csv.reader 逐列讀取，不將完整矩陣載入記憶體，同時檢查 31 欄格式與 NaN/Inf。</p></div>
+      <div class="card accent-teal"><h3>2. Welford 線上統計</h3><p style="font-size:12.5px;color:var(--muted);line-height:1.5">僅保存 n / mean / m2，O(1) 空間即可精確計算 30 個特徵的均值與標準差。</p></div>
+      <div class="card accent-amber"><h3>3. blake2b 指紋去重</h3><p style="font-size:12.5px;color:var(--muted);line-height:1.5">為每列計算 16-byte 雜湊，快速找出 1,081 筆重複列，並由兩群統計推導 Pearson r。</p></div>
+      <div class="card"><h3>4. 一致性斷言</h3><p style="font-size:12.5px;color:var(--muted);line-height:1.5">執行後自動驗證各類別筆數加總與總金額守恆（誤差 &lt; 1e-4），確保報告 100% 可信。</p></div>
+    </div>
+    <div class="code-box"># Welford 線上均值與變異數更新 + 點二列相關係數（Point-Biserial Correlation）
+delta = x - self.mean
+self.mean += delta / self.n
+self.m2 += delta * (x - self.mean)
+r = ((s1.mean - s0.mean) * math.sqrt(p * q)) / all_stats.pop_std()</div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>8 / 10</span></div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide" data-note="將 EDA 的每一項發現轉化為建模階段的實戰 Checklist，建立「分析驅動建模」的完整閉環。">
+    <div class="pill">08 · 特徵工程與建模建議</div>
+    <h2>從 EDA 發現出發：打造穩健詐欺偵測流程的 4 個步驟</h2>
+    <div class="grid-2">
+      <div class="card accent-red">
+        <h3 style="color:var(--red)">Step 1 · 去重與防洩漏切分</h3>
+        <ul>
+          <li><strong>先去重再切分</strong>：移除 1,081 筆重複列或使用時間順序切分（前 36h 訓練 / 後 12h 測試）。</li>
+          <li><strong>分層抽樣</strong>：隨機切分務必使用 StratifiedKFold 維持 0.173% 詐欺比例。</li>
+        </ul>
+      </div>
+      <div class="card accent-blue">
+        <h3 style="color:var(--blue)">Step 2 · 尺度縮放與特徵轉換</h3>
+        <ul>
+          <li><strong>Amount 對數轉換</strong>：套用 log1p(Amount) + RobustScaler 降低極端值影響。</li>
+          <li><strong>Time 週期編碼</strong>：將秒數轉為 Time % 86400 並以 sin / cos 表示日內時間位置。</li>
+        </ul>
+      </div>
+      <div class="card accent-teal">
+        <h3 style="color:var(--teal)">Step 3 · 模型與不平衡處理</h3>
+        <ul>
+          <li><strong>樹模型基準</strong>：XGBoost / LightGBM 搭配 scale_pos_weight 或 class_weight='balanced'。</li>
+          <li><strong>異常偵測輔助</strong>：針對 V17 / V14 / V12 空間可搭配 Isolation Forest 或 Autoencoder。</li>
+        </ul>
+      </div>
+      <div class="card accent-amber">
+        <h3 style="color:var(--amber)">Step 4 · 評估指標與門檻調校</h3>
+        <ul>
+          <li><strong>核心指標</strong>：以 PR-AUC（AUPRC）為主、ROC-AUC 為輔，拒絕盲信 Accuracy。</li>
+          <li><strong>商業成本門檻</strong>：依據人工覆核成本與盜刷損失挑選最佳決策機率門檻。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>9 / 10</span></div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide" data-note="總結四大核心發現，並透過兩題課堂討論題引導學生思考資料時間切分與商業風控的權衡。">
+    <div class="pill">09 · 重點回顧與課堂延伸</div>
+    <h2>總結：從數據洞察走向可落地的風控決策</h2>
+    <div class="grid-2">
+      <div class="card accent-blue">
+        <h3 style="color:var(--blue)">今日 EDA 4 大核心結論</h3>
+        <ul>
+          <li><strong>完整性高但須去重</strong>：284,807 筆無缺失值，但切分前須處理 1,081 筆完全重複列。</li>
+          <li><strong>極端類別不平衡 (0.173%)</strong>：僅 492 筆詐欺，務必以 PR-AUC 作為核心評估指標。</li>
+          <li><strong>時間與金額訊號明確</strong>：離峰時段詐欺率偏高；0 元驗證（1.479%）與小額測試集中。</li>
+          <li><strong>強鑑別主成分特徵</strong>：V17、V14、V12、V10、V16 與 V11、V4 具極顯著位移。</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card soft-amber accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">課堂思考與作業延伸題</h3>
+          <ul>
+            <li><strong>討論 1（時間切分）</strong>：第 11 小時出現 43 筆詐欺，採「隨機切分」與「按時間前後切分」在真實上線表現有何差異？</li>
+            <li><strong>討論 2（商業權衡）</strong>：提高對 0 元與小額交易的攔截率時，該如何權衡正常顧客被誤封的體驗成本？</li>
+          </ul>
+        </div>
+        <div class="card" style="background:var(--navy);color:#fff;border-color:var(--blue)">
+          <h3 style="color:#fff">專案程式與報告資源</h3>
+          <div style="font-family:Consolas,monospace;font-size:12px;color:#93c5fd;line-height:1.5">
+            GitHub: https://github.com/sep9mina/CreditCardAnomalyDetection<br/>
+            檔案：20261216.md / analyze_creditcard.py / slides.html / .pptx
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>10 / 10</span></div>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button id="prevBtn">← 上一頁</button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn">下一頁 →</button>
+  <button id="notesBtn">講者備忘錄 (N)</button>
+  <button id="printBtn">列印 / 存成 PDF</button>
+</div>
+<div class="notes-drawer" id="notesDrawer"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const notesDrawer = document.getElementById('notesDrawer');
+  let idx = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counter.textContent = `${idx + 1} / ${slides.length}`;
+    notesDrawer.innerHTML = `<strong>講者備忘錄（第 ${idx + 1} 頁）：</strong>` + (slides[idx].dataset.note || '無');
+  }
+  function go(delta) {
+    idx = Math.max(0, Math.min(slides.length - 1, idx + delta));
+    render();
+  }
+  document.getElementById('prevBtn').onclick = () => go(-1);
+  document.getElementById('nextBtn').onclick = () => go(1);
+  document.getElementById('notesBtn').onclick = () => notesDrawer.classList.toggle('open');
+  document.getElementById('printBtn').onclick = () => window.print();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') { idx = 0; render(); }
+    else if (e.key === 'End') { idx = slides.length - 1; render(); }
+    else if (e.key.toLowerCase() === 'n') { notesDrawer.classList.toggle('open'); }
+  });
+  render();
+</script>
+</body>
+</html>
