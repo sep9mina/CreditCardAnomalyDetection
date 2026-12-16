@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>信用卡交易異常偵測：探索式資料分析（EDA）教學簡報</title>
+<title>信用卡交易異常偵測：EDA 與 10 大演算法教學簡報</title>
 <style>
   :root {
     --navy: #0f172a; --slate: #1e293b; --blue: #2563eb; --teal: #0d9488;
@@ -27,7 +27,7 @@
     background: var(--bg);
   }
   .slide {
-    display: none; width: 100%; height: 100%; padding: 28px 42px 46px;
+    display: none; width: 100%; height: 100%; padding: 26px 42px 44px;
     flex-direction: column; position: relative; background: var(--bg);
   }
   .slide.active { display: flex; }
@@ -41,16 +41,16 @@
     font-size: 12px; font-weight: 700; width: fit-content; margin-bottom: 8px;
   }
   .cover .pill { background: var(--slate); color: #93c5fd; border-color: var(--blue); }
-  h1 { font-size: clamp(26px, 3vw, 40px); line-height: 1.25; margin: 10px 0; }
-  h2 { font-size: clamp(20px, 2.1vw, 28px); margin: 0 0 14px; color: var(--navy); }
-  h3 { font-size: 15.5px; margin: 0 0 8px; }
-  .subtitle { color: #cbd5e1; font-size: clamp(14px, 1.3vw, 18px); margin-bottom: 28px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+  h1 { font-size: clamp(26px, 2.9vw, 38px); line-height: 1.25; margin: 10px 0; }
+  h2 { font-size: clamp(20px, 2.0vw, 27px); margin: 0 0 12px; color: var(--navy); }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  .subtitle { color: #cbd5e1; font-size: clamp(14px, 1.25vw, 17.5px); margin-bottom: 28px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .grid-left-wide { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+  .grid-left-wide { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; flex: 1; min-height: 0; }
   .card {
     background: #fff; border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px 18px; display: flex; flex-direction: column; min-height: 0;
+    padding: 14px 18px; display: flex; flex-direction: column; min-height: 0;
   }
   .cover .card { background: var(--slate); border-color: #334155; color: #fff; }
   .accent-blue { border-left: 5px solid var(--blue); }
@@ -66,19 +66,20 @@
   .cover .kpi-lbl { color: #94a3b8; }
   .kpi-sub { font-size: 11.5px; color: var(--muted); }
   .cover .kpi-sub { color: #cbd5e1; }
-  ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.5; font-size: 13.5px; color: #334155; }
-  li { margin-bottom: 7px; }
+  ul { margin: 2px 0 0; padding-left: 18px; line-height: 1.48; font-size: 13px; color: #334155; }
+  li { margin-bottom: 6px; }
   li strong { color: var(--navy); }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
   th { background: var(--navy); color: #fff; padding: 6px 8px; text-align: right; }
   th:first-child { text-align: left; }
   td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; font-family: Consolas, monospace; }
   td:first-child { text-align: left; font-family: inherit; font-weight: 600; }
+  .comp-table th, .comp-table td { text-align: left; font-family: inherit; padding: 5.5px 8px; font-size: 11.5px; }
   tr:nth-child(even) td { background: #f1f5f9; }
   .chart-svg { width: 100%; height: auto; display: block; }
   .code-box {
     background: var(--navy); color: #7dd3fc; border-radius: 10px; padding: 14px 18px;
-    font-family: Consolas, monospace; font-size: 13px; line-height: 1.55; margin-top: 14px;
+    font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.5; margin-top: 14px;
     white-space: pre-wrap;
   }
   .footer {
@@ -113,17 +114,17 @@
 <div class="deck" id="deck">
 
   <!-- Slide 1 -->
-  <section class="slide cover active" data-note="開場說明本次教學將以真實的信用卡交易資料集 creditcard.csv 為例，示範建模前如何透過探索式資料分析（EDA）找出資料陷阱與高價值訊號。">
-    <div class="pill">資料科學專題教學 · Exploratory Data Analysis</div>
-    <h1>信用卡交易異常偵測<br/>探索式資料分析（EDA）教學簡報</h1>
-    <div class="subtitle">以 creditcard.csv（284,807 筆交易紀錄）解析類別不平衡、時間週期、金額偏態與高鑑別度 PCA 特徵</div>
+  <section class="slide cover active" data-note="本次完整課程分為兩大部分：前 9 頁帶大家剖析 creditcard.csv 的資料品質與關鍵特徵；第 10 至 20 頁逐一講解 10 個信用卡異常偵測核心演算法。">
+    <div class="pill">資料科學專題教學 · EDA + 10 大異常偵測演算法</div>
+    <h1>信用卡交易異常偵測<br/>EDA 與 10 大演算法實戰教學簡報</h1>
+    <div class="subtitle">從 creditcard.csv（284,807 筆交易紀錄）探索資料特性，進階至 7 大監督式分類與 3 大無／半監督異常偵測模型</div>
     <div class="grid-4">
       <div class="card accent-blue"><div class="kpi-lbl">總交易筆數</div><div class="kpi-val">284,807</div><div class="kpi-sub">31 欄位 · 143.84 MiB</div></div>
-      <div class="card accent-red"><div class="kpi-lbl">詐欺交易樣本</div><div class="kpi-val">492</div><div class="kpi-sub">僅佔 0.173%（577.9 : 1）</div></div>
-      <div class="card accent-teal"><div class="kpi-lbl">時間涵蓋跨度</div><div class="kpi-val">48 小時</div><div class="kpi-sub">0 ~ 172,792 秒</div></div>
-      <div class="card accent-amber"><div class="kpi-lbl">最強鑑別特徵</div><div class="kpi-val">V17 / V14</div><div class="kpi-sub">r = -0.3265 / -0.3025</div></div>
+      <div class="card accent-red"><div class="kpi-lbl">詐欺樣本比例</div><div class="kpi-val">492</div><div class="kpi-sub">僅佔 0.173%（577.9 : 1）</div></div>
+      <div class="card accent-teal"><div class="kpi-lbl">最強鑑別特徵</div><div class="kpi-val">V17 / V14</div><div class="kpi-sub">r = -0.3265 / -0.3025</div></div>
+      <div class="card accent-amber"><div class="kpi-lbl">演算法實戰教學</div><div class="kpi-val">10 種模型</div><div class="kpi-sub">7 監督式 + 3 異常偵測</div></div>
     </div>
-    <div style="margin-top:24px;font-family:Consolas,monospace;font-size:12px;color:#94a3b8;">GitHub: https://github.com/sep9mina/CreditCardAnomalyDetection &nbsp;|&nbsp; 2026-12-16</div>
+    <div style="margin-top:24px;font-family:Consolas,monospace;font-size:12px;color:#94a3b8;">GitHub: https://github.com/sep9mina/CreditCardAnomalyDetection &nbsp;|&nbsp; 21 頁完整課程（EDA + 10 大演算法）</div>
   </section>
 
   <!-- Slide 2 -->
@@ -137,7 +138,7 @@
           <li><strong>識別資料品質與重複列陷阱</strong>：確認缺失值、型別錯誤，並找出可能造成資料洩漏（Data Leakage）的完全重複樣本。</li>
           <li><strong>掌握極端類別不平衡的評估思維</strong>：理解為何 99.8% 準確率可能是假象，學會改用 PR-AUC、Recall 與 Precision。</li>
           <li><strong>解讀時間與交易金額的業務訊號</strong>：從 48 小時交易曲線與金額級距中，觀察離峰時段與小額盜刷測試行為。</li>
-          <li><strong>量化匿名 PCA 特徵的鑑別能力</strong>：利用 Pearson 相關係數與 Cohen's d 找出區分正常與詐欺交易的關鍵特徵。</li>
+          <li><strong>銜接 10 大演算法選型與調校</strong>：依據 EDA 發現決定哪些模型需要特徵縮放、不平衡權重與門檻優化。</li>
         </ul>
       </div>
       <div class="card accent-teal">
@@ -156,7 +157,7 @@
         </table>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>2 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>2 / 21</span></div>
   </section>
 
   <!-- Slide 3 -->
@@ -187,7 +188,7 @@
         </ul>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>3 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>3 / 21</span></div>
   </section>
 
   <!-- Slide 4 -->
@@ -229,7 +230,7 @@
         </div>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>4 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>4 / 21</span></div>
   </section>
 
   <!-- Slide 5 -->
@@ -265,7 +266,7 @@
         </ul>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>5 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>5 / 21</span></div>
   </section>
 
   <!-- Slide 6 -->
@@ -297,7 +298,7 @@
         </ul>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>6 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>6 / 21</span></div>
   </section>
 
   <!-- Slide 7 -->
@@ -323,7 +324,7 @@
         </ul>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>7 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>7 / 21</span></div>
   </section>
 
   <!-- Slide 8 -->
@@ -341,12 +342,12 @@ delta = x - self.mean
 self.mean += delta / self.n
 self.m2 += delta * (x - self.mean)
 r = ((s1.mean - s0.mean) * math.sqrt(p * q)) / all_stats.pop_std()</div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>8 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>8 / 21</span></div>
   </section>
 
   <!-- Slide 9 -->
-  <section class="slide" data-note="將 EDA 的每一項發現轉化為建模階段的實戰 Checklist，建立「分析驅動建模」的完整閉環。">
-    <div class="pill">08 · 特徵工程與建模建議</div>
+  <section class="slide" data-note="將 EDA 的發現轉化為建模階段的 Checklist，並自然銜接接下來的 10 大演算法教學。">
+    <div class="pill">08 · 特徵工程與建模前準備</div>
     <h2>從 EDA 發現出發：打造穩健詐欺偵測流程的 4 個步驟</h2>
     <div class="grid-2">
       <div class="card accent-red">
@@ -364,10 +365,10 @@ r = ((s1.mean - s0.mean) * math.sqrt(p * q)) / all_stats.pop_std()</div>
         </ul>
       </div>
       <div class="card accent-teal">
-        <h3 style="color:var(--teal)">Step 3 · 模型與不平衡處理</h3>
+        <h3 style="color:var(--teal)">Step 3 · 模型家族選擇</h3>
         <ul>
-          <li><strong>樹模型基準</strong>：XGBoost / LightGBM 搭配 scale_pos_weight 或 class_weight='balanced'。</li>
-          <li><strong>異常偵測輔助</strong>：針對 V17 / V14 / V12 空間可搭配 Isolation Forest 或 Autoencoder。</li>
+          <li><strong>監督式分類器（7 種）</strong>：從線性基準 Logistic Regression 到 XGBoost / LightGBM。</li>
+          <li><strong>無／半監督異常偵測（3 種）</strong>：Isolation Forest、LOF 與 Autoencoder 應對未知盜刷。</li>
         </ul>
       </div>
       <div class="card accent-amber">
@@ -378,29 +379,356 @@ r = ((s1.mean - s0.mean) * math.sqrt(p * q)) / all_stats.pop_std()</div>
         </ul>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>9 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>9 / 21</span></div>
   </section>
 
+
   <!-- Slide 10 -->
-  <section class="slide" data-note="總結四大核心發現，並透過兩題課堂討論題引導學生思考資料時間切分與商業風控的權衡。">
-    <div class="pill">09 · 重點回顧與課堂延伸</div>
-    <h2>總結：從數據洞察走向可落地的風控決策</h2>
+  <section class="slide" data-note="教學重點：永遠先跑 Logistic Regression 當基準線！它能幫學生確認特徵縮放是否做對，並透過權重正負號與先前 EDA 的 Pearson r 互相印證。">
+    <div class="pill">10 · 演算法教學 1/10 · 監督式 · 線性基準</div>
+    <h2>Logistic Regression（邏輯斯迴歸）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--blue);flex:1.15">
+          <h3 style="color:var(--blue)">核心原理與運作直覺</h3>
+          <ul><li><strong>線性加權 + Sigmoid</strong>：計算特徵線性組合 z = w·x + b，經 σ(z) 輸出 0~1 的詐欺機率。</li><li><strong>高度可解釋基準</strong>：權重係數 w 正負可直接對應 V17、V14（負向）與 V11、V4（正向）的風險貢獻。</li><li><strong>Baseline 首選</strong>：訓練極快、參數量少，最適合作為所有進階模型的比較基準（Baseline）。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：推論毫秒級、機率校準佳、容易向風控與法遵團隊解釋決策依據。</li><li><strong>限制</strong>：僅能擬合線性邊界，無法直接捕捉特徵間複雜的非線性交互作用。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>尺度縮放必備</strong>：必須對 Amount（log1p）與 Time 做 StandardScaler / RobustScaler，否則梯度收斂失衡。</li><li><strong>不平衡加權</strong>：設定 class_weight=&#x27;balanced&#x27;，自動放大少數類（492 筆詐欺）誤差權重，並調整 C 值控管正則化。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Logistic Regression 實作範例</div>from sklearn.linear_model import LogisticRegression
+clf = LogisticRegression(
+    class_weight=&#x27;balanced&#x27;, C=0.1, max_iter=1000
+)
+clf.fit(X_train_scaled, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>10 / 21</span></div>
+  </section>
+
+  <!-- Slide 11 -->
+  <section class="slide" data-note="教學重點：決策樹是理解所有樹整合模型（Random Forest / XGBoost / LightGBM）的基礎。提醒學生單棵決策樹穩定度差，務必限制深度。">
+    <div class="pill">10 · 演算法教學 2/10 · 監督式 · 規則樹模型</div>
+    <h2>Decision Tree（決策樹）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--teal);flex:1.15">
+          <h3 style="color:var(--teal)">核心原理與運作直覺</h3>
+          <ul><li><strong>條件分裂規則</strong>：依據 Gini 不純度或資訊增益（Entropy）遞迴挑選最佳切分點（如 V17 &lt; -2.5）。</li><li><strong>天然非線性</strong>：不需假設線性關係，也不受單調特徵尺度影響（Amount 與 V1–V28 可直接並用）。</li><li><strong>白箱規則樹</strong>：訓練結果可直接轉成「If-Then」風控規則表，方便業務人員檢視。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：無需標準化、能自動篩選關鍵特徵（如 V17、V14、V12）、推論極快。</li><li><strong>缺點</strong>：單棵樹極容易對 19 筆重複詐欺或極端雜訊產生過擬合（高變異）。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>限制樹深與葉節點</strong>：務必限制 max_depth（如 4~8）與 min_samples_leaf，避免記住少數訓練樣本。</li><li><strong>成本權重調整</strong>：設定 class_weight=&#x27;balanced&#x27;，讓分裂準則更重視少數詐欺樣本的純度提升。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Decision Tree 實作範例</div>from sklearn.tree import DecisionTreeClassifier
+tree = DecisionTreeClassifier(
+    max_depth=5, min_samples_leaf=20,
+    class_weight=&#x27;balanced&#x27;, random_state=42
+).fit(X_train, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>11 / 21</span></div>
+  </section>
+
+  <!-- Slide 12 -->
+  <section class="slide" data-note="教學重點：強調 Bagging（並列降變異）與下一頁 Boosting（串列降偏差）的差別；class_weight=&#x27;balanced_subsample&#x27; 是不平衡資料的實用技巧。">
+    <div class="pill">10 · 演算法教學 3/10 · 監督式 · Bagging 整合</div>
+    <h2>Random Forest（隨機森林）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--teal);flex:1.15">
+          <h3 style="color:var(--teal)">核心原理與運作直覺</h3>
+          <ul><li><strong>多樹並列投票（Bagging）</strong>：對訓練集進行 Bootstrap 抽樣並隨機挑選特徵子集，訓練數百棵獨立決策樹後多數決／平均機率。</li><li><strong>大幅降低變異數</strong>：透過群體智慧抵銷單棵樹的過擬合傾向，對異常雜訊較不敏感。</li><li><strong>特徵重要性驗證</strong>：內建 feature_importances_ 可量化各欄位貢獻，常與 EDA 排序高度一致。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：開箱即用表現穩健、不需特徵縮放、支援平行運算且可處理非線性交互。</li><li><strong>缺點</strong>：28 萬筆資料下模型體積較大、深樹森林推論與記憶體開銷高於線性模型。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>子樣本平衡加權</strong>：使用 class_weight=&#x27;balanced_subsample&#x27;，讓每棵 Bootstrap 樹各自依抽樣比例調整權重。</li><li><strong>控制樹數量與深度</strong>：設定 n_estimators=200~300、max_depth=10~15 與 n_jobs=-1 加速訓練。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Random Forest 實作範例</div>from sklearn.ensemble import RandomForestClassifier
+rf = RandomForestClassifier(
+    n_estimators=200, max_depth=12,
+    class_weight=&#x27;balanced_subsample&#x27;, n_jobs=-1
+).fit(X_train, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>12 / 21</span></div>
+  </section>
+
+  <!-- Slide 13 -->
+  <section class="slide" data-note="教學重點：務必指出 scale_pos_weight ≈ 578 的計算來源就是 EDA 算出的 284,315 / 492，並且 eval_metric 要設 aucpr 而非 error。">
+    <div class="pill">10 · 演算法教學 4/10 · 監督式 · Gradient Boosting</div>
+    <h2>XGBoost（極限梯度提升）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--blue);flex:1.15">
+          <h3 style="color:var(--blue)">核心原理與運作直覺</h3>
+          <ul><li><strong>串列殘差修正</strong>：每棵新樹專門修正前一輪模型的預測誤差（負梯度），並結合一階與二階導數（泰勒展開）加速收斂。</li><li><strong>內建正則化項</strong>：目標函式直接加入葉節點數量與權重 L1/L2 懲罰，精準度通常優於傳統 GBDT。</li><li><strong>表格資料王者</strong>：在信用卡詐欺偵測等結構化表格任務中，常是 PR-AUC 表現最頂尖的模型之一。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：對複雜邊界擬合極強、支援缺失值處理與提前停止（Early Stopping）。</li><li><strong>缺點</strong>：超參數較多，若學習率過高或樹太深容易在極度不平衡資料過擬合。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>不平衡權重公式</strong>：設定 scale_pos_weight = 正常筆數 / 詐欺筆數 ≈ 578（或依驗證集 PR-AUC 微調）。</li><li><strong>對齊評估指標</strong>：設定 eval_metric=&#x27;aucpr&#x27;，讓 Early Stopping 直接以 PR-AUC 作為最佳輪數依據。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># XGBoost 實作範例</div>from xgboost import XGBClassifier
+xgb = XGBClassifier(
+    n_estimators=500, learning_rate=0.05,
+    max_depth=5, scale_pos_weight=578,
+    eval_metric=&#x27;aucpr&#x27;
+).fit(X_train, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>13 / 21</span></div>
+  </section>
+
+  <!-- Slide 14 -->
+  <section class="slide" data-note="教學重點：對比 XGBoost（Depth-wise 為主）與 LightGBM（Leaf-wise + Histogram），解釋為什麼銀行大數據場景常選 LightGBM 加快實驗迭代。">
+    <div class="pill">10 · 演算法教學 5/10 · 監督式 · 高效 Boosting</div>
+    <h2>LightGBM（輕量梯度提升）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--blue);flex:1.15">
+          <h3 style="color:var(--blue)">核心原理與運作直覺</h3>
+          <ul><li><strong>Histogram 直方圖分箱</strong>：將連續特徵離散化為直方圖，大幅降低分割點搜尋計算量與記憶體消耗。</li><li><strong>Leaf-wise 葉子優先</strong>：每次只展開增益最大的單一葉節點（而非整層展開），能以更少分裂達成更高準確度。</li><li><strong>巨量交易首選</strong>：面對數十萬至數千萬筆金融交易紀錄時，訓練速度遠快於傳統 Boosting。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：訓練極快、記憶體低、支援原生類別特徵與高維數據，PR-AUC 表現與 XGBoost 伯仲之間。</li><li><strong>缺點</strong>：Leaf-wise 在小資料或少數類別僅 492 筆時容易長出過深分支導致過擬合。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>葉數與最小樣本控制</strong>：透過 num_leaves（如 31）、min_child_samples（如 50）抑制過度細分少數詐欺群。</li><li><strong>不平衡參數</strong>：可使用 is_unbalance=True 或手動設定 scale_pos_weight，並搭配 feature_fraction。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># LightGBM 實作範例</div>from lightgbm import LGBMClassifier
+lgb = LGBMClassifier(
+    n_estimators=500, learning_rate=0.05,
+    num_leaves=31, min_child_samples=50,
+    scale_pos_weight=578
+).fit(X_train, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>14 / 21</span></div>
+  </section>
+
+  <!-- Slide 15 -->
+  <section class="slide" data-note="教學重點：用 KNN 來講解「尺度敏感性」再好不過——Time 與 Amount 沒縮放的話，距離計算幾乎只看 Time 跟 Amount，V17 完全失效！">
+    <div class="pill">10 · 演算法教學 6/10 · 監督式 · 距離相似法</div>
+    <h2>K-Nearest Neighbors（KNN，K 近鄰）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--amber);flex:1.15">
+          <h3 style="color:var(--amber)">核心原理與運作直覺</h3>
+          <ul><li><strong>物以類聚距離投票</strong>：不建置顯式數學模型（Lazy Learning），推論時計算待測交易與訓練集中距離最近的 K 筆樣本標籤。</li><li><strong>局部鄰域判斷</strong>：若某筆交易在 V17–V14 空間周圍多為詐欺樣本，則判定為高風險。</li><li><strong>無訓練階段</strong>：fit() 僅儲存訓練資料，真正的計算負擔發生在 predict() 階段。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：概念極直覺、可自然形成任意形狀的非線性決策邊界。</li><li><strong>缺點</strong>：28 萬筆 × 30 維每次推論計算距離極慢；且未縮放時 Amount（0~25,691）會徹底主導歐氏距離。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>強制特徵縮放</strong>：一定要先用 StandardScaler / RobustScaler，否則 V17 等關鍵特徵會被大尺度 Amount 淹沒。</li><li><strong>距離加權與 K 值</strong>：設定 weights=&#x27;distance&#x27; 讓較近鄰居擁有更高話語權，避免多數正常樣本稀釋 K 票數。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># K-Nearest Neighbors 實作範例</div>from sklearn.neighbors import KNeighborsClassifier
+knn = KNeighborsClassifier(
+    n_neighbors=5, weights=&#x27;distance&#x27;,
+    metric=&#x27;minkowski&#x27;, n_jobs=-1
+).fit(X_train_scaled, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>15 / 21</span></div>
+  </section>
+
+  <!-- Slide 16 -->
+  <section class="slide" data-note="教學重點：讓學生理解「理論很強但要注意計算複雜度」——RBF SVM 跑 28 萬筆會卡非常久，這是實務選型的重要教訓。">
+    <div class="pill">10 · 演算法教學 7/10 · 監督式 · 最大邊界法</div>
+    <h2>Support Vector Machine（SVM / 線性與核函數）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--amber);flex:1.15">
+          <h3 style="color:var(--amber)">核心原理與運作直覺</h3>
+          <ul><li><strong>最大邊界超平面</strong>：尋找能將正常與詐欺樣本隔開且「間隔（Margin）最大化」的分類邊界，僅依賴邊界附近的支持向量。</li><li><strong>核技巧（Kernel Trick）</strong>：透過 RBF 高斯核將資料映射至高維空間，可切割複雜的非線性詐欺聚落。</li><li><strong>線性替代方案</strong>：大樣本時改用 LinearSVC 或 SGDClassifier(loss=&#x27;hinge&#x27;) 可維持 O(n) 訓練效率。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：在高維連續特徵（V1–V28）空間具備優良泛化能力，不易受遠離邊界的樣本干擾。</li><li><strong>缺點</strong>：傳統 RBF SVM 時間複雜度高達 O(n²~n³)，28 萬筆全量訓練耗時過久，且預設不直接輸出校準機率。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>縮放與類別權重</strong>：必做標準化；設定 class_weight=&#x27;balanced&#x27; 讓詐欺邊界懲罰係數 C 放大。</li><li><strong>大數據實務策略</strong>：可對多數類進行分層／隨機欠採樣後訓練 RBF SVC，或直接採用 LinearSVC + CalibratedClassifierCV。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Support Vector Machine 實作範例</div>from sklearn.svm import LinearSVC
+svm = LinearSVC(
+    class_weight=&#x27;balanced&#x27;, C=1.0,
+    dual=&#x27;auto&#x27;, max_iter=5000
+).fit(X_train_scaled, y_train)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>16 / 21</span></div>
+  </section>
+
+  <!-- Slide 17 -->
+  <section class="slide" data-note="教學重點：正式從監督式切換到無監督異常偵測！解釋「孤立」直覺：異常點不需要算距離也不用算密度，只要隨機亂切幾刀就自己一個人一格了。">
+    <div class="pill">10 · 演算法教學 8/10 · 無監督 · 樹狀異常偵測</div>
+    <h2>Isolation Forest（孤立森林）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--red);flex:1.15">
+          <h3 style="color:var(--red)">核心原理與運作直覺</h3>
+          <ul><li><strong>少數且異質易被孤立</strong>：隨機選取特徵與切分值建立多棵孤立樹；正常點群聚需要切很多刀，異常點特徵極端（如 V17=-6.6）幾刀就被單獨切出。</li><li><strong>以路徑長度評分</strong>：樣本在森林中的平均路徑長度越短，代表越容易被孤立，異常分數越高。</li><li><strong>不需目標標籤</strong>：完全不依賴 Class 標籤訓練，能偵測尚未被人工標記的新型態盜刷。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：時間複雜度接近線性 O(n)、記憶體極低、適合大資料無監督異常篩檢。</li><li><strong>缺點</strong>：因未使用標籤資訊，精準度（Precision）通常低於 XGBoost 等監督式模型。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>異常比例設定</strong>：依 EDA 詐欺率設定 contamination=0.0017（約 0.173%）作為預設異常判定門檻。</li><li><strong>特徵精選</strong>：可先選用 V17、V14、V12 等高鑑別欄位或經標準化後的全部 30 維特徵。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Isolation Forest 實作範例</div>from sklearn.ensemble import IsolationForest
+iso = IsolationForest(
+    n_estimators=200, contamination=0.0017,
+    random_state=42, n_jobs=-1
+).fit(X_train)  # 無需傳入 y_train</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>17 / 21</span></div>
+  </section>
+
+  <!-- Slide 18 -->
+  <section class="slide" data-note="教學重點：對比 Isolation Forest（全域隨機切分）與 LOF（局部鄰域密度），提醒學生做線上推論時一定要記得設定 novelty=True。">
+    <div class="pill">10 · 演算法教學 9/10 · 無監督 · 密度異常偵測</div>
+    <h2>Local Outlier Factor（LOF，局部離群因子）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid var(--red);flex:1.15">
+          <h3 style="color:var(--red)">核心原理與運作直覺</h3>
+          <ul><li><strong>局部密度比較</strong>：計算每個點與其 K 個最近鄰居的「局部可達密度」比值，找出比周圍鄰居明顯稀疏的孤立點。</li><li><strong>捕捉局部異常</strong>：即使某筆小額交易全域數值看起來正常，只要在該局部區域與鄰居密度落差過大，仍會被標記。</li><li><strong>無監督模式差異</strong>：預設用於離線探索（fit_predict）；若要對新交易推論必須開啟 novelty=True。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：擅長偵測分布不均、群聚密度差異大的局部異常樣本（例如小額測試盜刷）。</li><li><strong>缺點</strong>：底層需搜尋 K 近鄰，28 萬筆資料計算成本高、極度依賴特徵縮放且對高維維度災難敏感。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>新樣本推論設定</strong>：實務上應僅用正常交易訓練並設定 novelty=True，再呼叫 decision_function(X_test)。</li><li><strong>標準化與鄰居數</strong>：必做 RobustScaler；n_neighbors 常設 20~50 以穩定估計局部密度。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Local Outlier Factor 實作範例</div>from sklearn.neighbors import LocalOutlierFactor
+lof = LocalOutlierFactor(
+    n_neighbors=20, contamination=0.0017,
+    novelty=True, n_jobs=-1
+).fit(X_train_normal_scaled)</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>18 / 21</span></div>
+  </section>
+
+  <!-- Slide 19 -->
+  <section class="slide" data-note="教學重點：解釋為什麼叫「半監督」——因為它需要標記為正常（Class=0）的乾淨樣本，但不需要任何詐欺（Class=1）標籤就能上線偵測未知異常。">
+    <div class="pill">10 · 演算法教學 10/10 · 半監督 · 深度學習</div>
+    <h2>Autoencoder（自動編碼器，重建誤差法）</h2>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card" style="border-left:5px solid #7c3aed;flex:1.15">
+          <h3 style="color:#7c3aed">核心原理與運作直覺</h3>
+          <ul><li><strong>瓶頸壓縮與重建</strong>：神經網路由 Encoder 將 30 維交易壓縮為低維潛在表徵（如 8 維），再由 Decoder 嘗試還原原始特徵。</li><li><strong>只學「正常交易」長相</strong>：訓練集僅放入 Class=0 正常交易；模型只會精準還原正常消費模式。</li><li><strong>重建誤差即異常分數</strong>：遇到未曾見過的詐欺交易時無法準確還原，MSE = mean((x - x_hat)²) 會顯著飆高。</li></ul>
+        </div>
+        <div class="card accent-teal" style="flex:0.85">
+          <h3 style="color:var(--teal)">針對 creditcard.csv 的優缺點</h3>
+          <ul><li><strong>優點</strong>：能學習複雜非線性流形結構，具備偵測全新未知攻擊手法（Zero-day Fraud）的潛力。</li><li><strong>缺點</strong>：需大量調參（網路層數、學習率、門檻）、可解釋性較弱且須嚴格縮放特徵。</li></ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="card accent-amber" style="flex:1">
+          <h3 style="color:var(--amber)">關鍵超參數與不平衡調校建議</h3>
+          <ul><li><strong>嚴格隔離資料集</strong>：訓練期只能用純淨正常交易（Class=0），再用含詐欺的驗證集決定 MSE 門檻（如 P99）。</li><li><strong>搭配正則與縮放</strong>：輸入前對 Amount 與 Time 做標準化，並可用 Dropout / L2 正則避免網路直接背誦恆等映射。</li></ul>
+        </div>
+        <div class="code-box" style="margin-top:0;flex:0.95;display:flex;flex-direction:column;justify-content:center"><div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px"># Autoencoder 實作範例</div>loss = nn.MSELoss(reduction=&#x27;none&#x27;)
+recon = model(X_test_scaled)
+anomaly_score = loss(recon, X_test_scaled).mean(dim=1)
+y_pred = (anomaly_score &gt; threshold).int()</div>
+      </div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>19 / 21</span></div>
+  </section>
+
+  <!-- Slide 20 -->
+  <section class="slide" data-note="請學生把這張比較矩陣存下來當作選型速查表！特別強調沒有單一萬能模型，需依解釋性、標籤有無與即時延遲需求挑選。">
+    <div class="pill">11 · 10 大演算法選型總覽</div>
+    <h2>綜合比較矩陣：何時該用哪一種模型？</h2>
+    <div class="card" style="flex:1;padding:12px 14px">
+      <table class="comp-table">
+        <tr><th>演算法</th><th>學習類型</th><th>需縮放</th><th>不平衡處理核心</th><th>可解釋性</th><th>訓練／推論速度</th><th>實務適用場景</th></tr>
+        <tr><td>1. Logistic Regression</td><td>監督式·線性</td><td>必須</td><td>class_weight</td><td>極高</td><td>極快</td><td>基準模型／法遵高解釋性</td></tr>
+<tr><td>2. Decision Tree</td><td>監督式·樹規則</td><td>不需</td><td>class_weight</td><td>極高</td><td>極快</td><td>產出直觀風控規則</td></tr>
+<tr><td>3. Random Forest</td><td>監督式·Bagging</td><td>不需</td><td>balanced_subsample</td><td>中</td><td>中快</td><td>穩健基線／特徵重要性</td></tr>
+<tr><td>4. XGBoost</td><td>監督式·Boosting</td><td>不需</td><td>scale_pos_weight</td><td>中</td><td>快</td><td>表格資料追求極致 PR-AUC</td></tr>
+<tr><td>5. LightGBM</td><td>監督式·Boosting</td><td>不需</td><td>is_unbalance / weight</td><td>中</td><td>極快</td><td>海量交易高頻迭代</td></tr>
+<tr><td>6. KNN</td><td>監督式·距離</td><td>極必須</td><td>weights=&#x27;distance&#x27;</td><td>低</td><td>推論慢</td><td>小樣本局部相似性教學</td></tr>
+<tr><td>7. SVM (RBF/Linear)</td><td>監督式·邊界</td><td>必須</td><td>class_weight</td><td>低</td><td>RBF慢/線性快</td><td>高維邊界隔離／線性替代</td></tr>
+<tr><td>8. Isolation Forest</td><td>無監督·樹隔離</td><td>建議</td><td>contamination</td><td>低中</td><td>快</td><td>無標籤／初步異常篩檢</td></tr>
+<tr><td>9. LOF</td><td>無監督·密度</td><td>必須</td><td>novelty + contamination</td><td>低</td><td>慢</td><td>偵測局部密度異常樣本</td></tr>
+<tr><td>10. Autoencoder</td><td>半監督·深度學習</td><td>必須</td><td>僅訓練正常類 + MSE門檻</td><td>低</td><td>需GPU較快</td><td>偵測未知新型態詐欺</td></tr>
+      </table>
+    </div>
+    <div class="card soft-blue accent-blue" style="margin-top:12px;padding:10px 16px;font-size:12.5px">
+      <div><strong style="color:var(--blue)">選型決策口訣：</strong>① 要快且要合規解釋 → Logistic Regression / Decision Tree；② 追求最高 PR-AUC → XGBoost / LightGBM；③ 無標籤或防範未知新型態盜刷 → Isolation Forest / LOF / Autoencoder。</div>
+    </div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>20 / 21</span></div>
+  </section>
+
+  <!-- Slide 21 -->
+  <section class="slide" data-note="總結 EDA 與 10 大演算法的完整連結，並透過課堂實作題引導學生動手做監督式 vs 非監督式對比實驗。">
+    <div class="pill">12 · 重點回顧與課堂延伸</div>
+    <h2>總結：從數據洞察走向可落地的風控演算法選型</h2>
     <div class="grid-2">
       <div class="card accent-blue">
-        <h3 style="color:var(--blue)">今日 EDA 4 大核心結論</h3>
+        <h3 style="color:var(--blue)">本課程 4 大核心收穫</h3>
         <ul>
-          <li><strong>完整性高但須去重</strong>：284,807 筆無缺失值，但切分前須處理 1,081 筆完全重複列。</li>
-          <li><strong>極端類別不平衡 (0.173%)</strong>：僅 492 筆詐欺，務必以 PR-AUC 作為核心評估指標。</li>
-          <li><strong>時間與金額訊號明確</strong>：離峰時段詐欺率偏高；0 元驗證（1.479%）與小額測試集中。</li>
-          <li><strong>強鑑別主成分特徵</strong>：V17、V14、V12、V10、V16 與 V11、V4 具極顯著位移。</li>
+          <li><strong>EDA 先行防陷阱</strong>：284,807 筆無缺失值，但切分前須處理 1,081 筆完全重複列以免洩漏。</li>
+          <li><strong>指標對齊業務現實</strong>：極端不平衡（0.173%）下應以 PR-AUC 為核心，並依成本設計門檻。</li>
+          <li><strong>特徵工程決定上限</strong>：離峰與小額測試訊號明確；縮放 Amount/Time 對距離與線性模型至關重要。</li>
+          <li><strong>10 大演算法互補</strong>：可將監督式（XGBoost/LightGBM）與異常偵測（Isolation Forest/Autoencoder）聯防部署。</li>
         </ul>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="card soft-amber accent-amber" style="flex:1">
-          <h3 style="color:var(--amber)">課堂思考與作業延伸題</h3>
+          <h3 style="color:var(--amber)">課堂思考與實作延伸題</h3>
           <ul>
-            <li><strong>討論 1（時間切分）</strong>：第 11 小時出現 43 筆詐欺，採「隨機切分」與「按時間前後切分」在真實上線表現有何差異？</li>
-            <li><strong>討論 2（商業權衡）</strong>：提高對 0 元與小額交易的攔截率時，該如何權衡正常顧客被誤封的體驗成本？</li>
+            <li><strong>實作題 1（對比實驗）</strong>：在移除 1,081 筆重複列後，比較 Logistic Regression、XGBoost 與 Isolation Forest 的 PR-AUC 差異。</li>
+            <li><strong>討論題 2（商業權衡）</strong>：當銀行對 0 元與小額交易提高攔截靈敏度時，該如何權衡正常顧客被誤封的體驗成本？</li>
           </ul>
         </div>
         <div class="card" style="background:var(--navy);color:#fff;border-color:var(--blue)">
@@ -412,14 +740,14 @@ r = ((s1.mean - s0.mean) * math.sqrt(p * q)) / all_stats.pop_std()</div>
         </div>
       </div>
     </div>
-    <div class="footer"><span>CreditCardAnomalyDetection · EDA 教學簡報</span><span>10 / 10</span></div>
+    <div class="footer"><span>CreditCardAnomalyDetection · EDA 與 10 大演算法教學簡報</span><span>21 / 21</span></div>
   </section>
 
 </div>
 
 <div class="controls">
   <button id="prevBtn">← 上一頁</button>
-  <span id="counter">1 / 10</span>
+  <span id="counter">1 / 21</span>
   <button id="nextBtn">下一頁 →</button>
   <button id="notesBtn">講者備忘錄 (N)</button>
   <button id="printBtn">列印 / 存成 PDF</button>
